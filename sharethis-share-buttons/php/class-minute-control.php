@@ -64,7 +64,7 @@ class Minute_Control {
 					wp_json_encode(
 						array(
 							'postid' => $post->ID,
-							'nonce'  => wp_create_nonce( META_PREFIX ),
+							'nonce'  => wp_create_nonce( META_PREFIX . '_meta_box' ),
 						)
 					)
 				)
@@ -105,9 +105,23 @@ class Minute_Control {
 	 * @action wp_ajax_update_list
 	 */
 	public function update_list() {
-		check_ajax_referer( $this->plugin->meta_prefix, 'nonce' );
+		check_ajax_referer( META_PREFIX . '_meta_box', 'nonce' );
 
 		if ( ! isset( $_POST['type'], $_POST['checked'], $_POST['placement'], $_POST['postid'] ) || '' === $_POST['type'] ) { // WPCS: input var okay.
+			wp_send_json_error( 'Add to list failed.' );
+		}
+
+		$postid = intval( wp_unslash( $_POST['postid'] ) ); // WPCS: input var okay.
+
+		if ( ! get_post( $postid ) || ! current_user_can( 'edit_post', $postid ) ) {
+			wp_send_json_error( 'Unauthorized.', 403 );
+		}
+
+		// Only allow the list types and placements the meta box actually uses.
+		if (
+			! in_array( sanitize_text_field( wp_unslash( $_POST['type'] ) ), array( 'inline', 'sticky' ), true ) || // WPCS: input var okay.
+			! in_array( sanitize_text_field( wp_unslash( $_POST['placement'] ) ), array( '', 'top', 'bottom' ), true ) // WPCS: input var okay.
+		) {
 			wp_send_json_error( 'Add to list failed.' );
 		}
 
@@ -116,7 +130,6 @@ class Minute_Control {
 		$onoff     = 'true' === sanitize_text_field( wp_unslash( $_POST['checked'] ) ) ? 'on' : 'off'; // WPCS: input var okay.
 		$opposite  = 'true' === sanitize_text_field( wp_unslash( $_POST['checked'] ) ) ? 'off' : 'on'; // WPCS: input var okay.
 		$placement = '' !== sanitize_text_field( wp_unslash( $_POST['placement'] ) ) ? '_' . sanitize_text_field( wp_unslash( $_POST['placement'] ) ) : ''; // WPCS: input var okay.
-		$postid    = intval( wp_unslash( $_POST['postid'] ) ); // WPCS: input var okay.
 
 		// Create remaining variables needed for list placement.
 		$post_info = get_post( $postid );

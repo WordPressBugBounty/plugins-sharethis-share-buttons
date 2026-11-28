@@ -373,7 +373,26 @@ class Share_Buttons {
 	 * @action wp_enqueue_scripts
 	 */
 	public function enqueue_mu() {
-		wp_enqueue_script( ASSET_PREFIX . '-mu' );
+		if ( ! $this->sharethis_js_enqueued() ) {
+			wp_enqueue_script( ASSET_PREFIX . '-mu' );
+		}
+	}
+
+	/**
+	 * Whether a sharethis.js script is already enqueued by another plugin or the theme.
+	 *
+	 * @return bool
+	 */
+	private function sharethis_js_enqueued() {
+		$scripts = wp_scripts();
+
+		foreach ( $scripts->queue as $handle ) {
+			if ( isset( $scripts->registered[ $handle ] ) && false !== strpos( (string) $scripts->registered[ $handle ]->src, '/js/sharethis.js' ) ) {
+				return true;
+			}
+		}
+
+		return false;
 	}
 
 	/**
@@ -404,7 +423,7 @@ class Share_Buttons {
 		$button_config = get_option( 'sharethis_button_config', true );
 		$button_config = false !== $button_config && null !== $button_config ? $button_config : '';
 
-		if ( '' === $property_id ) {
+		if ( '' === $property_id && current_user_can( 'manage_options' ) ) {
 			wp_register_script(
 				ASSET_PREFIX . '-credentials',
 				DIR_URL . 'js/set-credentials.js',
@@ -912,12 +931,25 @@ class Share_Buttons {
 	}
 
 	/**
+	 * Verify the nonce and capability for settings AJAX requests.
+	 *
+	 * Ends the request with a 403 JSON error if the current user cannot manage options.
+	 */
+	private function verify_settings_ajax_request() {
+		check_ajax_referer( META_PREFIX, 'nonce' );
+
+		if ( ! current_user_can( 'manage_options' ) ) {
+			wp_send_json_error( 'Unauthorized.', 403 );
+		}
+	}
+
+	/**
 	 * Set the property id and secret key for the user's platform account if query params are present.
 	 *
 	 * @action wp_ajax_set_credentials
 	 */
 	public function set_credentials() {
-		check_ajax_referer( META_PREFIX, 'nonce' );
+		$this->verify_settings_ajax_request();
 
 		if ( ! isset( $_POST['data'], $_POST['token'] ) || '' === $_POST['data'] ) { // WPCS: input var ok.
 			wp_send_json_error( 'Set credentials failed.' );
@@ -962,7 +994,7 @@ class Share_Buttons {
 	 * @action wp_ajax_update_buttons
 	 */
 	public function update_buttons() {
-		check_ajax_referer( META_PREFIX, 'nonce' );
+		$this->verify_settings_ajax_request();
 
 		if ( ! isset( $_POST['type'], $_POST['onoff'] ) ) { // phpcs:ignore input var ok.
 			wp_send_json_error( 'Update buttons failed.' );
@@ -985,7 +1017,7 @@ class Share_Buttons {
 	 * @action wp_ajax_update_st_settings
 	 */
 	public function update_st_settings() {
-		check_ajax_referer( META_PREFIX, 'nonce' );
+		$this->verify_settings_ajax_request();
 
 		if ( ! isset( $_POST['formData'], $_POST['button'] ) ) { // phpcs:ignore input var ok.
 			wp_send_json_error( 'Update settings failed.' );
@@ -1014,7 +1046,7 @@ class Share_Buttons {
 	 * @action wp_ajax_set_default_settings
 	 */
 	public function set_default_settings() {
-		check_ajax_referer( META_PREFIX, 'nonce' );
+		$this->verify_settings_ajax_request();
 
 		if ( ! isset( $_POST['type'] ) ) { // WPCS: CRSF ok. input var ok.
 			wp_send_json_error( 'Update buttons failed.' );
@@ -1086,7 +1118,7 @@ class Share_Buttons {
 	 * @action wp_ajax_return_omit
 	 */
 	public function return_omit() {
-		check_ajax_referer( META_PREFIX, 'nonce' );
+		$this->verify_settings_ajax_request();
 
 		$post = filter_input_array(
 			INPUT_POST,
@@ -1619,7 +1651,7 @@ class Share_Buttons {
 	 * @action wp_ajax_set_button_config
 	 */
 	public function set_button_config() {
-		check_ajax_referer( META_PREFIX, 'nonce' );
+		$this->verify_settings_ajax_request();
 
 		$post = filter_input_array(
 			INPUT_POST,
@@ -1724,7 +1756,7 @@ class Share_Buttons {
 	 * @action wp_ajax_set_gdpr_config
 	 */
 	public function set_gdpr_config() {
-		check_ajax_referer( META_PREFIX, 'nonce' );
+		$this->verify_settings_ajax_request();
 
 		$post = filter_input_array(
 			INPUT_POST,
