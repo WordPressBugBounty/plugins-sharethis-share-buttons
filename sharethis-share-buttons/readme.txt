@@ -6,8 +6,8 @@ Author URI: https://sharethis.com/
 Author: ShareThis
 Requires at least: 5.5
 Tested up to: 7.2
-Stable tag: 2.3.14
-Version: 2.3.14
+Stable tag: 2.3.15
+Version: 2.3.15
 License: GPLv2 or later
 
 Increase traffic and engagement with fast, responsive social share buttons for WordPress. No paid upgrades required.
@@ -186,6 +186,10 @@ https://www.sharethis.com/privacy/
 Need help? Visit the WordPress support forum and our team will be happy to assist you.
 
 == Changelog ==
+
+= 2.3.15 =
+* Add a Sharing Intelligence dashboard under the ShareThis menu, showing the last 30 days of share events, referral visits, shared pages and top channels. Data refreshes at most once a day, only when the page is opened.
+* Update the Facebook and Bluesky network colors.
 
 = 2.3.14 =
 * Security: Require the manage_options capability for all settings AJAX requests, and use a separate nonce for the post editor meta box.

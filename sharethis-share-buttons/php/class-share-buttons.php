@@ -1373,7 +1373,7 @@ class Share_Buttons {
 	private function set_networks() {
 		$this->networks = array(
 			'facebook'        => array(
-				'color'    => '#3B5998',
+				'color'    => '#1877F2',
 				'selected' => 'true',
 			),
 			'twitter'         => array(
@@ -1438,7 +1438,7 @@ class Share_Buttons {
 				'selected' => 'false',
 			),
 			'bluesky'         => array(
-				'color'    => '#097AFE',
+				'color'    => '#1185fe',
 				'selected' => 'false',
 			),
 			'digg'            => array(

@@ -23,6 +23,7 @@ require_once __DIR__ . '/php/class-plugin.php';
 require_once __DIR__ . '/php/class-button-widget.php';
 require_once __DIR__ . '/php/class-minute-control.php';
 require_once __DIR__ . '/php/class-share-buttons.php';
+require_once __DIR__ . '/php/class-sharing-intelligence.php';
 
 $sharethis_share_buttons_plugin = new Plugin();
 

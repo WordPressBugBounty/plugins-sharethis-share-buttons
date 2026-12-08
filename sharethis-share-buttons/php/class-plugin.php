@@ -20,12 +20,14 @@ class Plugin extends Plugin_Base {
 
 		// Global.
 		$button_widget = new Button_Widget( $this );
+		$share_buttons = new Share_Buttons( $this, $button_widget );
 
 		// Initiate classes.
 		$classes = array(
-			new Share_Buttons( $this, $button_widget ),
+			$share_buttons,
 			$button_widget,
 			new Minute_Control( $this ),
+			new Sharing_Intelligence( $this, $share_buttons ),
 		);
 
 		// Add classes doc hooks.
